@@ -1,62 +1,143 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../models/product.dart';
+import '../providers/user_provider.dart';
 import '../providers/product_provider.dart';
 
-class CartItem extends StatelessWidget {
-  final Product product;
-
-  const CartItem({super.key, required this.product});
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<ProductProvider>(context);
+    // جلب بيانات المستخدم من الـ UserProvider
+    final userProvider = Provider.of<UserProvider>(context);
+    final user = userProvider.user;
 
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      child: ListTile(
-        leading: Image.network(
-          product.image,
-          width: 50,
-          fit: BoxFit.cover,
-        ),
-        title: Text(product.name),
-        subtitle: Text(
-          "السعر: \$${product.price} × ${product.quantity}",
-        ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // ➕ ➖
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.remove),
-                  onPressed: () {
-                    provider.decreaseQuantity(product.id);
-                  },
-                ),
-                Text("${product.quantity}"),
-                IconButton(
-                  icon: const Icon(Icons.add),
-                  onPressed: () {
-                    provider.increaseQuantity(product.id);
-                  },
-                ),
-              ],
-            ),
+    // جلب البيانات الإحصائية للمنتجات ديناميكياً من الـ ProductProvider لملء الواجهة
+    final productProvider = Provider.of<ProductProvider>(context);
+    final totalFavorites = productProvider.favorites.length;
+    final totalCartItems = productProvider.cart.length;
 
-            // ❌ حذف
-            IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
-              onPressed: () {
-                provider.removeFromCart(product.id);
-              },
-            ),
-          ],
+    return Scaffold(
+      backgroundColor:
+          const Color(0xFF0F172A), // الخلفية الفخمة الموحدة للتطبيق بالكامل
+      body: SafeArea(
+        child: SingleChildScrollView(
+          physics:
+              const AlwaysScrollableScrollPhysics(), // تضمن إمكانية التمرير بسلاسة
+          child: Column(
+            children: [
+              const SizedBox(height: 50),
+
+              // 1. الصورة الشخصية (الأفتار) بإطار ذهبي ملكي
+              const CircleAvatar(
+                radius: 70,
+                backgroundColor: Color(0xFFD4AF37), // ذهبي ملكي
+                child: CircleAvatar(
+                  radius: 66,
+                  backgroundColor: Color(0xFF1E293B),
+                  // عند توفر الصورة المحلية يمكنكِ تفعيل الـ AssetImage
+                  // backgroundImage: AssetImage('assets/images/profile_avatar.jpg'),
+                  child: Icon(Icons.person, size: 70, color: Color(0xFFD4AF37)),
+                ),
+              ),
+              const SizedBox(height: 25),
+
+              // 2. اسم المستخدم الديناميكي
+              Text(
+                user?.name ??
+                    "Perfume Connoisseur", // اسم افتراضي فخم إذا لم يسجل دخول بعد
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+
+              // 3. البريد الإلكتروني الافتراضي أو الديناميكي للمستخدم
+              Text(
+                user?.email ?? "info@perfumeadel.com",
+                style: const TextStyle(
+                  color: Color(0xFFD4AF37), // ذهبي ملكي متناسق مع الهوية
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+              const SizedBox(height: 40),
+
+              // 4. قائمة الخيارات الإحصائية المرتبطة بحالة التطبيق الفعلية لقراءة العدادات
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Column(
+                  children: [
+                    // العداد الديناميكي للمنتجات المفضلة الحالية
+                    _buildProfileItem(
+                      icon: Icons.favorite_border,
+                      title: "My Favorite Scents",
+                      trailing: "$totalFavorites Scents",
+                    ),
+                    const Divider(color: Colors.grey, height: 1),
+
+                    // العداد الديناميكي للعناصر الفريدة داخل حقيبة المشتريات
+                    _buildProfileItem(
+                      icon: Icons.shopping_bag_outlined,
+                      title: "My Fragrance Bag",
+                      trailing: "$totalCartItems Items",
+                    ),
+                    const Divider(color: Colors.grey, height: 1),
+
+                    // نقاط تجريبية مخصصة لمتجر العطور
+                    _buildProfileItem(
+                      icon: Icons.monetization_on_outlined,
+                      title: "Total Perfume Points",
+                      trailing: "250 Points",
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 50),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+
+  // ودجت مساعد لبناء عناصر القائمة بشكل أنيق ومنظم
+  Widget _buildProfileItem({
+    required IconData icon,
+    required String title,
+    required String trailing,
+  }) {
+    return ListTile(
+      leading:
+          Icon(icon, color: const Color(0xFFD4AF37), size: 26), // أيقونة ذهبية
+      title: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            trailing,
+            style: const TextStyle(
+              color: Colors.grey,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 14),
+        ],
       ),
     );
   }

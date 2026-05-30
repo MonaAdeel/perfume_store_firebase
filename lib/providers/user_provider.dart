@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
-import '../models/user.dart';
+import '../models/user.dart'; // تأكدي من وجود مودل User في مشروعكِ
 
 class UserProvider with ChangeNotifier {
   User? _user;
 
-  // 📌 Getter
+  // 📌 Getter للحصول على بيانات المستخدم الحالي
   User? get user => _user;
 
-  // 📌 هل المستخدم مسجل دخول؟
+  // 📌 فحص هل المستخدم مسجل دخول أم لا
   bool get isLoggedIn => _user != null;
 
-  // 🔐 تسجيل دخول (وهمي)
+  // 🔐 تسجيل دخول (وهمي للتجربة والتعلم)
   void login(String name, String email) {
     _user = User(
       id: DateTime.now().toString(),
       name: name,
       email: email,
     );
-
-    notifyListeners();
+    notifyListeners(); // تحديث كافة الواجهات التي تستمع للمستخدم
   }
 
-  // 🚪 تسجيل خروج
+  // 🚪 تسجيل خروج وتصفير البيانات
   void logout() {
     _user = null;
     notifyListeners();

@@ -6,28 +6,29 @@ class CategoryListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 🎨 Categories data with English titles
+    // 🎨 قائمة التصنيفات المحدثة لتطابق البيانات القادمة من الـ API الذكي
     final List<Map<String, String>> categories = [
       {
-        "title": "MEN",
-        "image": " images/men.jpg", // Change image name here
+        "title": "MEN'S CLOTHING",
+        "image": "images/men.jpg", // تظل تقرأ من مجلد الـ assets الخاص بكِ
       },
       {
-        "title": "WOMEN",
-        "image": "images/women.jpg", // Change image name here
+        "title": "WOMEN'S CLOTHING",
+        "image": "images/women.jpg",
       },
       {
-        "title": "GIRLS",
-        "image": "images/girls.jpg", // Change image name here
+        "title": "JEWELRY",
+        "image": "images/girls.jpg",
       },
       {
-        "title": "KIDS",
-        "image": "images/kids.jpg", // Change image name here
+        "title": "ELECTRONICS",
+        "image": "images/kids.jpg",
       },
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: const Color(
+          0xFF0F172A), // تم توحيد الخلفية الفخمة المتناسقة مع كامل التطبيق
       appBar: AppBar(
         title: const Text(
           "CATEGORIES",
@@ -39,12 +40,12 @@ class CategoryListScreen extends StatelessWidget {
         padding: const EdgeInsets.all(15.0),
         child: GridView.builder(
           itemCount: categories.length,
-          // 🛠 Grid Setup: 2 per row
+          // 🛠 تظبيط عناصر الشبكة: عنصرين في كل صف
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             mainAxisSpacing: 15,
             crossAxisSpacing: 15,
-            childAspectRatio: 1, // Makes them perfect squares
+            childAspectRatio: 1, // مربعات متساوية تماماً لمنع الـ Overflow
           ),
           itemBuilder: (context, index) {
             return GestureDetector(
@@ -63,7 +64,7 @@ class CategoryListScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withOpacity(0.2),
                       blurRadius: 8,
                       offset: const Offset(0, 4),
                     ),
@@ -72,20 +73,30 @@ class CategoryListScreen extends StatelessWidget {
                     image: AssetImage(categories[index]['image']!),
                     fit: BoxFit.cover,
                     colorFilter: ColorFilter.mode(
-                      Colors.black.withOpacity(0.3),
+                      Colors.black
+                          .withOpacity(0.4), // تغميق الخلفية لإبراز النص الأبيض
                       BlendMode.darken,
                     ),
                   ),
                 ),
                 child: Center(
-                  child: Text(
-                    categories[index]['title']!,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 2,
-                      shadows: [Shadow(color: Colors.black, blurRadius: 10)],
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Text(
+                      categories[index]['title']!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                        shadows: [
+                          Shadow(
+                              color: Colors.black,
+                              blurRadius: 10,
+                              offset: Offset(2, 2))
+                        ],
+                      ),
                     ),
                   ),
                 ),
